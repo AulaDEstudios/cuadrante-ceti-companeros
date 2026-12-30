@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cuadrante CETI · Compañeros</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:#17202a}
+header{padding:14px 14px 6px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{font-size:14px;color:#445}
+.aviso{background:#fff8d6;border:1px solid #e3c878;border-radius:10px;padding:10px 12px;margin:10px 14px;font-size:14px}
+nav{display:flex;gap:8px;padding:6px 14px;flex-wrap:wrap}
+nav button{flex:1;min-width:100px;padding:12px 8px;border:1px solid #b9c6d2;border-radius:12px;background:#fff;font-size:16px;color:#445}
+nav button.act{background:#173a52;color:#fff;font-weight:700;border-color:#173a52}
+section{padding:8px 14px 90px}
+h2{font-size:19px;margin:10px 0 6px}
+.ayuda{font-size:14px;color:#556;margin:4px 0 8px}
+.zoom{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:6px 0;font-size:15px}
+.zoom button{width:44px;height:40px;font-size:20px;border:1px solid #b9c6d2;border-radius:10px;background:#fff}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:6px 0}
+.leyenda span{display:inline-flex;align-items:center;gap:5px}
+.chip{display:inline-block;min-width:26px;text-align:center;padding:2px 4px;border-radius:5px;font-weight:700;font-size:13px;border:1px solid #99a}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #c8d2dc;border-radius:10px}
+table{border-collapse:collapse;background:#fff}
+th,td{border:1px solid #c8d2dc;text-align:center;padding:3px 2px;white-space:nowrap}
+thead th{background:#eef3f7}
+th.nombre,td.nombre{position:sticky;left:0;background:#fff;text-align:left;font-weight:700;z-index:2;cursor:pointer;padding-left:8px}
+thead th.nombre{background:#eef3f7;z-index:3}
+td.horas,th.horas{position:sticky;right:0;background:#eef3f7;font-weight:700;z-index:2}
+tr.sel td{background:#dff2ef}
+tr.sel td.nombre{background:#dff2ef;box-shadow:inset 4px 0 0 #0f766e}
+td.finde,th.finde{background:#fff6bf}
+tr.sel td.finde{background:#e8efc0}
+td.celda{cursor:pointer;font-weight:700}
+td.M{background:#ffd21f}td.T{background:#0e7490;color:#fff}td.N{background:#4c1d95;color:#fff}
+td.MN{background:#7c3aed;color:#fff}td.V{background:#f59e0b;color:#fff}
+td.cambio{box-shadow:inset 0 0 0 3px #dc2626;position:relative}
+td.cambio::after{content:"•";color:#dc2626;position:absolute;top:-4px;right:1px;font-size:16px}
+.meses{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #c8d2dc;display:flex;gap:6px;padding:8px;overflow-x:auto;z-index:20}
+.meses button{padding:10px 14px;border:1px solid #b9c6d2;border-radius:10px;background:#eef3f7;font-size:15px;white-space:nowrap}
+.meses button.act{background:#173a52;color:#fff;font-weight:700}
+.meses button.add{background:#fff;border-style:dashed}
+.detalle{border:1px solid #173a52;border-radius:12px;margin:10px 0;overflow:hidden}
+.detalle>button{width:100%;text-align:left;background:#173a52;color:#fff;border:0;padding:14px;font-size:18px;font-weight:700;cursor:pointer}
+.detalle>button small{font-weight:400;font-size:14px;opacity:.85;margin-left:8px}
+.detalle .cuerpo{padding:10px}
+.desc{display:block;text-align:center;background:#173a52;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:13px;border-radius:12px;margin:8px 0}
+.fecha{float:right;font-weight:400;color:#556;font-size:15px}
+td.amarillo{background:#ffff00}td.verde{background:#00e600}td.gris{background:#d9d9d9;font-weight:700;font-size:12px}
+td.gris.nombre{background:#d9d9d9}
+.plantilla th{background:#ffff00}
+.lista{list-style:none;padding:0;margin:0}
+.lista li{border:1px solid #c8d2dc;border-radius:10px;padding:10px;margin:8px 0;font-size:15px}
+.lista button{margin-left:8px;padding:7px 12px;border:1px solid #b9c6d2;border-radius:8px;background:#fff;font-size:14px}
+.dialogo{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.dialogo.abierto{display:flex}
+.caja{background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px;max-height:92vh;overflow:auto}
+.caja h3{margin:0 0 10px;font-size:18px}
+.opciones{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opciones button{padding:11px 14px;border:1px solid #99a;border-radius:10px;background:#fff;font-size:16px;font-weight:700}
+.opciones button.act{outline:3px solid #173a52}
+.caja label{display:block;font-size:14px;color:#445;margin:12px 0 4px}
+.caja input{width:100%;padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px}
+.acciones{display:flex;gap:8px;margin-top:16px}
+.acciones button{flex:1;padding:13px;border-radius:12px;font-size:16px;border:1px solid #b9c6d2;background:#fff}
+.acciones .guardar{background:#173a52;color:#fff;font-weight:700}
+.acciones .borrar{color:#b91c1c}
+select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;background:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>Cuadrante CETI · Compañeros</h1>
+  <div class="sub">Grupo 4 · Cuadrantes y plantilla de rotación</div>
+</header>
+<div class="aviso"><strong>Lo que anotes se guarda solo en este aparato:</strong> no se comparte ni se sincroniza con los demás.</div>
+<nav>
+  <button id="tab-cuadrante" class="act" onclick="verTab('cuadrante')">Cuadrante</button>
+  <button id="tab-plantilla" onclick="verTab('plantilla')">Plantilla de rotación</button>
+  <button id="tab-cambios" onclick="verTab('cambios')">Mis cambios</button>
+</nav>
+
+<section id="sec-cuadrante">
+  <h2 id="titulo-mes"></h2>
+  <div class="ayuda">Toca un nombre para seguir sus turnos. Toca una casilla para anotar un cambio.</div>
+  <div class="zoom">Tamaño de la tabla
+    <button onclick="zoomCuad(-1)" aria-label="Alejar">−</button><span id="zoom-cuad-txt"></span>
+    <button onclick="zoomCuad(1)" aria-label="Acercar">+</button>
+  </div>
+  <div class="leyenda">
+    <span><span class="chip" style="background:#ffd21f">M</span> Mañana 07:00–14:00</span>
+    <span><span class="chip" style="background:#0e7490;color:#fff">T</span> Tarde 14:00–22:00</span>
+    <span><span class="chip" style="background:#4c1d95;color:#fff">N</span> Noche 22:00–07:00</span>
+    <span><span class="chip" style="background:#7c3aed;color:#fff">MN</span> Mañana y noche</span>
+    <span><span class="chip" style="background:#f59e0b;color:#fff">V</span> Vacaciones</span>
+  </div>
+  <div class="scroll" id="scroll-cuad"></div>
+  <p class="ayuda" id="nota-mes"></p>
+  <button id="borrar-mes" class="desc" style="background:#fff;color:#b91c1c;border:1px solid #b91c1c;display:none" onclick="borrarMes()">Borrar este mes añadido</button>
+</section>
+
+<section id="sec-plantilla" style="display:none">
+  <h2>Plantilla de rotación</h2>
+  <div class="zoom">Tamaño de la tabla
+    <button onclick="zoomPlant(-1)" aria-label="Alejar">−</button><span id="zoom-plant-txt"></span>
+    <button onclick="zoomPlant(1)" aria-label="Acercar">+</button>
+  </div>
+  <div id="plantillas"></div>
+  <a class="desc" href="excel/plantilla-1-12.xlsx" download>Descargar las 12 juntas (Excel)</a>
+</section>
+
+<section id="sec-cambios" style="display:none">
+  <h2>Mis cambios</h2>
+  <p class="ayuda">Cambios anotados en este aparato.</p>
+  <ul class="lista" id="lista-cambios"></ul>
+</section>
+
+<div class="meses" id="meses"></div>
+
+<div class="dialogo" id="dialogo">
+  <div class="caja">
+    <h3 id="dlg-titulo"></h3>
+    <div class="opciones" id="dlg-opciones"></div>
+    <label>Cambio con (opcional)</label>
+    <input id="dlg-con" list="sugerencias" placeholder="Nombre del compañero">
+    <datalist id="sugerencias"></datalist>
+    <label>Nota (opcional)</label>
+    <input id="dlg-nota" placeholder="Nota">
+    <div class="acciones">
+      <button onclick="cerrarDlg()">Cancelar</button>
+      <button class="borrar" id="dlg-deshacer" onclick="deshacerDlg()">Deshacer</button>
+      <button class="guardar" onclick="guardarDlg()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="dialogo" id="dialogo-mes">
+  <div class="caja">
+    <h3>Añadir mes</h3>
+    <label>Mes</label>
+    <select id="nuevo-mes"></select>
+    <label>Año</label>
+    <select id="nuevo-anio"></select>
+    <div class="acciones">
+      <button onclick="document.getElementById('dialogo-mes').classList.remove('abierto')">Cancelar</button>
+      <button class="guardar" onclick="crearMes()">Crear mes vacío</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATOS = {"nombres": ["Dámaso", "Mustafa", "Karim", "Chico", "Yuste", "Kader", "Juan", "Moha", "Pilar", "Javi", "Nazart", "Rafik"], "ordenCuadrante": ["Dámaso", "Juan", "Karim", "Chico", "Yuste", "Mustafa", "Javi", "Nazart", "Rafik", "Kader", "Pilar", "Moha"], "meses": [{"id": "2027-01", "etiqueta": "ENERO 2027", "anio": 2027, "mes": 1, "fijo": true, "filas": [{"nombre": "Dámaso", "celdas": ["", "", "", "", "T", "N", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "N", "", "T", "MN", "", "", "", "MN", ""], "horasFoto": 162}, {"nombre": "Juan", "celdas": ["T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "M", "T", "MN", "", "", "M", "MN", "N", "", "T", "", ""], "horasFoto": 167}, {"nombre": "Karim", "celdas": ["M", "MN", "", "", "T", "M", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "M", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 165}, {"nombre": "Chico", "celdas": ["T", "MN", "", "", "", "MN", "", "", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 160}, {"nombre": "Yuste", "celdas": ["T", "MN", "", "", "T", "N", "", "", "T", "N", "N", "", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 163}, {"nombre": "Mustafa", "celdas": ["M", "N", "", "", "T", "M", "M", "", "T", "MN", "", "", "T", "MN", "N", "", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 167}, {"nombre": "Javi", "celdas": ["T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "", "", "", "", "T", "MN", ""], "horasFoto": 168}, {"nombre": "Nazart", "celdas": ["", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "M", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "", "", ""], "horasFoto": 168}, {"nombre": "Rafik", "celdas": ["T", "MN", "", "", "T", "MN", "", "", "T", "N", "", "", "T", "MN", "", "", "T", "MN", "N", "", "T", "MN", "", "", "", "", "", "", "", "MN", ""], "horasFoto": 162}, {"nombre": "Kader", "celdas": ["N", "", "N", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 162}, {"nombre": "Pilar", "celdas": ["T", "MN", "", "", "T", "MN", "", "M", "", "MN", "", "", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 167}, {"nombre": "Moha", "celdas": ["T", "M", "T", "", "T", "MN", "", "", "T", "M", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "N", "", "T", "MN", "", "", "", "MN", ""], "horasFoto": 159}]}, {"id": "2027-02", "etiqueta": "FEBRERO 2027", "anio": 2027, "mes": 2, "fijo": true, "filas": [{"nombre": "Dámaso", "celdas": ["", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 168}, {"nombre": "Juan", "celdas": ["V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "", "", "T", "MN", "", "T", "T", "MN", "", "T", "T", "MN", ""], "horasFoto": 166}, {"nombre": "Karim", "celdas": ["", "T", "MN", "", "M", "T", "MN", "", "", "T", "MN", "N", "", "T", "MN", "", "T", "T", "MN", "", "", "", "", "", "", "T", "MN", ""], "horasFoto": 168}, {"nombre": "Chico", "celdas": ["", "T", "MN", "", "M", "T", "MN", "", "M", "T", "MN", "", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V"], "horasFoto": 164}, {"nombre": "Yuste", "celdas": ["", "", "", "", "", "T", "MN", "N", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "T", "T", "MN", ""], "horasFoto": 161}, {"nombre": "Mustafa", "celdas": ["", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "T", "T", "MN", "", "", "T", "MN", "N", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 161}, {"nombre": "Javi", "celdas": ["V", "V", "V", "V", "V", "V", "V", "", "", "T", "MN", "N", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 166}, {"nombre": "Nazart", "celdas": ["", "T", "MN", "", "T", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "T", "T", "MN", "", "M", "T", "MN", "", "", "", "", ""], "horasFoto": 167}, {"nombre": "Rafik", "celdas": ["", "T", "MN", "N", "", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 153}, {"nombre": "Kader", "celdas": ["", "T", "MN", "", "", "T", "MN", "", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V", "V"], "horasFoto": 153}, {"nombre": "Pilar", "celdas": ["", "T", "MN", "N", "", "T", "MN", "", "T", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 161}, {"nombre": "Moha", "celdas": ["", "T", "MN", "", "", "T", "MN", "", "", "T", "MN", "", "M", "T", "MN", "", "", "", "", "", "", "T", "MN", "", "", "T", "MN", ""], "horasFoto": 151}]}], "plantilla": [{"titulo": "TARDE", "horas": ["14:00 a 15:00", "15:00 a 16:00", "16:00 a 17:00", "17:00 a 18:00", "18:00 a 19:00", "19:00 a 20:00", "20:00 a 21:00", "21:00 a 22:00"], "filas": [[["CONTROL", ""], ["ronda LLAVE", ""], ["CARPA", ""], ["MERIENDA", "y"], ["CCTV", ""], ["AULA", ""], ["GARITA SUR", ""], ["CARPA", ""]], [["COMIDA", "y"], ["RONDA", "y"], ["ronda LLAVE", ""], ["CARPA", ""], ["PUERTA", ""], ["CCTV", ""], ["AULA", ""], ["garita sur", ""]], [["BUFEET", "y"], ["RONDA", "y"], ["CONTROL", ""], ["ronda LLAVE", ""], ["AULA", ""], ["GARITA SUR", ""], ["CARPA", "y"], ["PUERTA", ""]], [["TRASERA", "y"], ["CARPA", ""], ["RONDA", ""], ["CONTROL", ""], ["GARITA SUR", ""], ["CARPA", ""], ["PUERTA", ""], ["CCTV", ""]], [["COMIDA", "y"], ["CONTROL", ""], ["RONDA", ""], ["RONDA", ""], ["CARPA", ""], ["PUERTA", ""], ["CCTV", ""], ["AULA", ""]], null, [["CCTV", ""], ["AULA", ""], ["OFICINA", ""], ["CARPA", ""], ["RONDA", ""], ["CONTROL", ""], ["CENA", "y"], ["CENA", "y"]], [["PUERTA", ""], ["CCTV", ""], ["AULA", ""], ["GARITA SUR", ""], ["CARPA", ""], ["ronda LLAVE", ""], ["CENA", "y"], ["CENA", "y"]], [["AULA", ""], ["OFICINA", ""], ["CARPA", ""], ["PUERTA", ""], ["ronda LLAVE", ""], ["RONDA", ""], ["BUFEET", "y"], ["BUFEET", "y"]], [["OFICINA", ""], ["CARPA", ""], ["PUERTA", ""], ["CCTV", ""], ["RONDA", ""], ["RONDA", ""], ["TRASERA", "y"], ["TRASERA", "y"]], [["ENTRADAS", "y"], ["PUERTA", ""], ["CCTV", ""], ["AULA", ""], ["CONTROL", ""], ["CARPA", ""], ["CONTROL", ""], ["CONTROL", ""]], null], "notas": {}}, {"titulo": "MAÑANA", "horas": ["07:00 a 08:00", "08:00 a 09:00", "09:00 a 10:00", "10:00 a 11:00", "11:00 a 12:00", "12:00 a 13:00", "13:00 a 14:00"], "filas": [[["CAMAS", "y"], ["CONTROL", ""], ["CARPA", ""], ["CCTV", ""], ["AULA", ""], ["GARITA SUR", ""], ["CARPA", ""]], [["ronda LLAVE", ""], ["DESAYUNO", "y"], ["RONDA", ""], ["PUERTA", ""], ["CCTV", ""], ["AULA", ""], ["OFICINA", ""]], [["RONDA", ""], ["BUFEET", "y"], ["CONTROL", ""], ["AULA", ""], ["GARITA SUR", ""], ["CARPA", ""], ["PUERTA", ""]], [["CARPA", ""], ["TRASERA", "y"], ["ronda LLAVE", ""], ["GARITA SUR", ""], ["CARPA", ""], ["PUERTA", ""], ["CCTV", ""]], [["CONTROL", ""], ["DESAYUNO", "y"], ["RONDA", ""], ["CARPA", ""], ["PUERTA", ""], ["CCTV", ""], ["AULA", ""]], null, [["AULA", ""], ["GARITA SUR", ""], ["CARPA", ""], ["RONDA", ""], ["ronda LLAVE", ""], ["RONDA", ""], ["CONTROL", ""]], [["CCTV", ""], ["AULA", ""], ["GARITA SUR", ""], ["CARPA", ""], ["CONTROL", ""], ["ronda LLAVE", ""], ["COMEDOR", "y"]], [["GARITA SUR", ""], ["CARPA", ""], ["PUERTA", ""], ["RONDA", ""], ["RONDA", ""], ["CARPA", ""], ["BUFEET", "y"]], [["CARPA", ""], ["PUERTA", ""], ["CCTV", ""], ["ronda LLAVE", ""], ["RONDA", ""], ["CONTROL", ""], ["TRASERA", "y"]], [["PUERTA", ""], ["CCTV", ""], ["AULA", ""], ["CONTROL", ""], ["CARPA", ""], ["RONDA", ""], ["COMEDOR", "y"]], null], "notas": {"6": "CUANDO HAY QUE CUBRIR DESAYUNO TAHIRI ES V.S DE LAS 08:00 VS CARPA PASA A CONTROL", "12": "CUBRIR COMIDA TAHIRI V.S DE LAS 13:00 CARPA PASA A CONTROL"}}, {"titulo": "NOCHE", "horas": ["22:00 a 23:00", "23:00 a 00:00", "00:00 a 01:00", "01:00 a 02:00", "02:00 a 03:00", "03:00 a 04:00", "04:00 a 05:00", "05:00 a 06:00", "06:00 a 07:00"], "filas": [[["CARPA", "g"], ["CONTROL", ""], ["RONDA", ""], ["RONDA", ""], ["CARPA", "g"], ["CONTROL", ""], ["CCTV", ""], ["AULA", ""], ["CONTROL", ""]], [["RONDA", "g"], ["RONDA", ""], ["RONDA", ""], ["RONDA", ""], ["AULA", "g"], ["CARPA", ""], ["CARPA", ""], ["CCTV", ""], ["RONDA", ""]], [["RONDA", ""], ["RONDA", "g"], ["CARPA", ""], ["RONDA", ""], ["CONTROL", "g"], ["CCTV", ""], ["AULA", ""], ["CARPA", ""], ["RONDA", ""]], [["RONDA", ""], ["RONDA", "g"], ["RONDA", ""], ["CONTROL", ""], ["CCTV", "g"], ["AULA", ""], ["CARPA", ""], ["CARPA", ""], ["RONDA", ""]], [["CONTROL", ""], ["RONDA", ""], ["RONDA", "g"], ["CARPA", ""], ["CARPA", ""], ["CARPA", ""], ["RONDA", ""], ["CONTROL", ""], ["RONDA", ""]], null, [["PUERTA", ""], ["CCTV", "g"], ["AULA", ""], ["CARPA", ""], ["RONDA", ""], ["RONDA", ""], ["CONTROL", ""], ["RONDA", ""], ["CCTV", ""]], [["CARPA", ""], ["PUERTA", ""], ["CONTROL", ""], ["cctv", ""], ["RONDA", "g"], ["RONDA", ""], ["CONTROL", ""], ["RONDA", ""], ["CONTROL", ""]], [["RONDA", "g"], ["CARPA", ""], ["CCTV", ""], ["AULA", ""], ["CONTROL", ""], ["RONDA", ""], ["RONDA", ""], ["RONDA", ""], ["AULA", ""]], [["AULA", ""], ["CARPA", ""], ["RONDA", "g"], ["RONDA", ""], ["RONDA", ""], ["RONDA", ""], ["RONDA", ""], ["RONDA", ""], ["CARPA", ""]], [["CCTV", ""], ["AULA", ""], ["CARPA", ""], ["RONDA", ""], ["RONDA", ""], ["RONDA", ""], ["CARPA", ""], ["RONDA", "g"], ["CARPA", ""]], null], "notas": {}}]};
+const HORAS={M:7,T:8,N:9,MN:16,V:0,"":0};
+const LETRAS=["D","L","M","X","J","V","S"];
+const MESES_TXT=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+const LS="cuadrante-companeros-v1";
+let estado;
+try{estado=JSON.parse(localStorage.getItem(LS))||{}}catch(e){estado={}}
+estado.mesesExtra=estado.mesesExtra||[];      // [{id,etiqueta,anio,mes,filas:[{nombre,celdas}]}]
+estado.cambios=estado.cambios||{};            // "mesId|nombre|dia" -> {codigo,con,nota}
+estado.seleccion=estado.seleccion||[];
+estado.zoomCuad=estado.zoomCuad||100;
+estado.zoomPlant=estado.zoomPlant||100;
+estado.mesActual=estado.mesActual||DATOS.meses[0].id;
+function guardar(){try{localStorage.setItem(LS,JSON.stringify(estado))}catch(e){}}
+function todosMeses(){
+  const fijos=DATOS.meses.map(m=>m.id);
+  const extra=estado.mesesExtra.filter(m=>!fijos.includes(m.id));
+  return DATOS.meses.concat(extra).sort((a,b)=>a.id<b.id?-1:1);
+}
+function mesActual(){return todosMeses().find(m=>m.id===estado.mesActual)||todosMeses()[0]}
+function diasMes(m){return new Date(m.anio,m.mes,0).getDate()}
+function esFinde(m,d){const s=new Date(m.anio,m.mes-1,d).getDay();return s===0||s===6}
+function clave(m,nombre,d){return m.id+"|"+nombre+"|"+d}
+function codigoEfectivo(m,fila,d){
+  const c=estado.cambios[clave(m,fila.nombre,d)];
+  return c?c.codigo:(fila.celdas[d-1]||"");
+}
+function horasFila(m,fila){
+  let base=fila.horasFoto;
+  if(base==null){base=fila.celdas.reduce((s,c)=>s+(HORAS[c]||0),0)}
+  let delta=0;
+  for(let d=1;d<=diasMes(m);d++){
+    const c=estado.cambios[clave(m,fila.nombre,d)];
+    if(c)delta+=(HORAS[c.codigo]||0)-(HORAS[fila.celdas[d-1]||""]||0);
+  }
+  return base+delta;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function verTab(t){
+  for(const x of["cuadrante","plantilla","cambios"]){
+    document.getElementById("sec-"+x).style.display=x===t?"":"none";
+    document.getElementById("tab-"+x).classList.toggle("act",x===t);
+  }
+  document.getElementById("meses").style.display=t==="cuadrante"?"flex":"none";
+  if(t==="cambios")pintarCambios();
+}
+
+function pintarMeses(){
+  const div=document.getElementById("meses");div.innerHTML="";
+  for(const m of todosMeses()){
+    const b=document.createElement("button");
+    b.textContent=m.etiqueta;b.className=m.id===mesActual().id?"act":"";
+    b.onclick=()=>{estado.mesActual=m.id;guardar();pintarCuadrante();pintarMeses()};
+    div.appendChild(b);
+  }
+  const add=document.createElement("button");
+  add.textContent="+ Añadir mes";add.className="add";
+  add.onclick=abrirNuevoMes;div.appendChild(add);
+}
+
+function pintarCuadrante(){
+  const m=mesActual(),dias=diasMes(m),z=estado.zoomCuad;
+  document.getElementById("titulo-mes").textContent=m.etiqueta+" · Grupo 4";
+  document.getElementById("zoom-cuad-txt").textContent=z+"%";
+  const fs=Math.round(13*z/100),cw=Math.round(30*z/100);
+  let h=`<table style="font-size:${fs}px"><thead><tr><th class="nombre">Nombre</th>`;
+  for(let d=1;d<=dias;d++){
+    const letra=LETRAS[new Date(m.anio,m.mes-1,d).getDay()];
+    h+=`<th class="${esFinde(m,d)?"finde":""}" style="min-width:${cw}px">${d}<br>${letra}</th>`;
+  }
+  h+=`<th class="horas">H</th></tr></thead><tbody>`;
+  for(const fila of m.filas){
+    const sel=estado.seleccion.includes(fila.nombre);
+    h+=`<tr class="${sel?"sel":""}"><td class="nombre" onclick="toggleNombre('${esc(fila.nombre)}')">${esc(fila.nombre)}</td>`;
+    for(let d=1;d<=dias;d++){
+      const cod=codigoEfectivo(m,fila,d);
+      const cam=estado.cambios[clave(m,fila.nombre,d)]?" cambio":"";
+      const finde=!cod&&esFinde(m,d)?" finde":"";
+      h+=`<td class="celda ${cod}${cam}${finde}" onclick="abrirCelda('${esc(fila.nombre)}',${d})">${cod}</td>`;
+    }
+    h+=`<td class="horas">${horasFila(m,fila)}</td></tr>`;
+  }
+  h+="</tbody></table>";
+  document.getElementById("scroll-cuad").innerHTML=h;
+  document.getElementById("nota-mes").textContent=m.fijo
+    ?"Cuadrante cargado. Lo que anotes queda como cambio en este aparato, sin tocar el original."
+    :"Mes añadido por ti en este aparato. Rellénalo tocando las casillas.";
+  document.getElementById("borrar-mes").style.display=m.fijo?"none":"block";
+}
+function toggleNombre(n){
+  const i=estado.seleccion.indexOf(n);
+  if(i>=0)estado.seleccion.splice(i,1);else estado.seleccion.push(n);
+  guardar();pintarCuadrante();
+}
+const NIVELES=[80,100,125,160,200];
+function zoomCuad(dir){
+  let i=NIVELES.indexOf(estado.zoomCuad);if(i<0)i=1;
+  i=Math.min(NIVELES.length-1,Math.max(0,i+dir));
+  estado.zoomCuad=NIVELES[i];guardar();pintarCuadrante();
+}
+function zoomPlant(dir){
+  let i=NIVELES.indexOf(estado.zoomPlant);if(i<0)i=1;
+  i=Math.min(NIVELES.length-1,Math.max(0,i+dir));
+  estado.zoomPlant=NIVELES[i];guardar();pintarPlantilla();
+}
+
+/* --- diálogo de casilla --- */
+let dlg=null;
+function abrirCelda(nombre,dia){
+  const m=mesActual(),fila=m.filas.find(f=>f.nombre===nombre);
+  const actual=estado.cambios[clave(m,nombre,dia)];
+  dlg={mes:m,nombre,dia,codigo:actual?actual.codigo:(fila.celdas[dia-1]||"")};
+  document.getElementById("dlg-titulo").textContent=
+    `${nombre} · ${dia} de ${m.etiqueta.toLowerCase()}`;
+  const ops=[["","Vacío"],["M","M"],["T","T"],["N","N"],["MN","MN"],["V","Vacaciones"]];
+  document.getElementById("dlg-opciones").innerHTML=ops.map(([v,t])=>
+    `<button data-v="${v}" class="${v===dlg.codigo?"act":""}" onclick="dlgCodigo('${v}')">${t}</button>`).join("");
+  document.getElementById("dlg-con").value=actual?actual.con||"":"";
+  document.getElementById("dlg-nota").value=actual?actual.nota||"":"";
+  document.getElementById("dlg-deshacer").style.display=actual?"":"none";
+  document.getElementById("dialogo").classList.add("abierto");
+}
+function dlgCodigo(v){
+  dlg.codigo=v;
+  document.querySelectorAll("#dlg-opciones button").forEach(b=>b.classList.toggle("act",b.dataset.v===v));
+}
+function cerrarDlg(){document.getElementById("dialogo").classList.remove("abierto");dlg=null}
+function guardarDlg(){
+  const k=clave(dlg.mes,dlg.nombre,dlg.dia);
+  const con=document.getElementById("dlg-con").value.trim();
+  const nota=document.getElementById("dlg-nota").value.trim();
+  const fila=dlg.mes.filas.find(f=>f.nombre===dlg.nombre);
+  const original=fila.celdas[dlg.dia-1]||"";
+  if(dlg.mes.fijo&&dlg.codigo===original&&!con&&!nota){delete estado.cambios[k]}
+  else{estado.cambios[k]={codigo:dlg.codigo,con,nota}}
+  guardar();cerrarDlg();pintarCuadrante();
+}
+function deshacerDlg(){
+  delete estado.cambios[clave(dlg.mes,dlg.nombre,dlg.dia)];
+  guardar();cerrarDlg();pintarCuadrante();
+}
+
+/* --- añadir / borrar mes --- */
+function abrirNuevoMes(){
+  const sm=document.getElementById("nuevo-mes"),sa=document.getElementById("nuevo-anio");
+  sm.innerHTML=MESES_TXT.map((t,i)=>`<option value="${i+1}">${t}</option>`).join("");
+  const hoy=new Date();let anios="";
+  for(let a=hoy.getFullYear()-1;a<=hoy.getFullYear()+2;a++)anios+=`<option value="${a}">${a}</option>`;
+  sa.innerHTML=anios;sa.value=hoy.getFullYear();sm.value=hoy.getMonth()+1;
+  document.getElementById("dialogo-mes").classList.add("abierto");
+}
+function crearMes(){
+  const mes=+document.getElementById("nuevo-mes").value;
+  const anio=+document.getElementById("nuevo-anio").value;
+  const id=anio+"-"+String(mes).padStart(2,"0");
+  if(todosMeses().some(m=>m.id===id)){alert("Ese mes ya está en la web.");return}
+  const dias=new Date(anio,mes,0).getDate();
+  estado.mesesExtra.push({id,etiqueta:MESES_TXT[mes-1]+" "+anio,anio,mes,fijo:false,
+    filas:DATOS.ordenCuadrante.map(n=>({nombre:n,celdas:Array(dias).fill("")}))});
+  estado.mesActual=id;guardar();
+  document.getElementById("dialogo-mes").classList.remove("abierto");
+  pintarMeses();pintarCuadrante();
+}
+function borrarMes(){
+  const m=mesActual();if(m.fijo)return;
+  if(!confirm("¿Borrar "+m.etiqueta+" y sus cambios de este aparato?"))return;
+  estado.mesesExtra=estado.mesesExtra.filter(x=>x.id!==m.id);
+  for(const k of Object.keys(estado.cambios))if(k.startsWith(m.id+"|"))delete estado.cambios[k];
+  estado.mesActual=DATOS.meses[0].id;guardar();pintarMeses();pintarCuadrante();
+}
+
+/* --- mis cambios --- */
+function pintarCambios(){
+  const ul=document.getElementById("lista-cambios");
+  const items=Object.entries(estado.cambios).sort();
+  if(!items.length){ul.innerHTML="<li>Sin cambios anotados.</li>";return}
+  ul.innerHTML=items.map(([k,c])=>{
+    const [mesId,nombre,dia]=k.split("|");
+    const m=todosMeses().find(x=>x.id===mesId);
+    const etiqueta=m?m.etiqueta:mesId;
+    let txt=`<strong>${esc(nombre)}</strong> · ${dia} ${esc(etiqueta)}: <strong>${c.codigo||"Vacío"}</strong>`;
+    if(c.con)txt+=` · cambio con ${esc(c.con)}`;
+    if(c.nota)txt+=` · ${esc(c.nota)}`;
+    return `<li>${txt}<br><button onclick="editarCambio('${esc(k)}')">Editar</button>`+
+           `<button onclick="borrarCambio('${esc(k)}')">Deshacer</button></li>`;
+  }).join("");
+}
+function editarCambio(k){
+  const [mesId,nombre,dia]=k.split("|");
+  estado.mesActual=mesId;guardar();verTab("cuadrante");pintarMeses();pintarCuadrante();
+  abrirCelda(nombre,+dia);
+}
+function borrarCambio(k){delete estado.cambios[k];guardar();pintarCambios();pintarCuadrante()}
+
+/* --- plantilla de rotación --- */
+let numeroAbierto=0;
+function personasNumero(n){
+  const d=(n-1)%12;
+  return d?DATOS.nombres.slice(-d).concat(DATOS.nombres.slice(0,-d)):DATOS.nombres.slice();
+}
+function pintarPlantilla(){
+  document.getElementById("zoom-plant-txt").textContent=estado.zoomPlant+"%";
+  const fs=Math.round(13*estado.zoomPlant/100);
+  let h="";
+  for(let n=1;n<=12;n++){
+    const personas=personasNumero(n);
+    const cubridores=[personas[5],personas[11]];
+    h+=`<div class="detalle"><button onclick="toggleNumero(${n})">Número ${n}`+
+       `<small>Cubridores: ${esc(cubridores[0])} y ${esc(cubridores[1])}</small></button>`;
+    if(numeroAbierto===n){
+      h+=`<div class="cuerpo"><a class="desc" href="excel/plantilla-numero-${n}.xlsx" download>Descargar Excel del número ${n}</a>`;
+      for(const bloque of DATOS.plantilla){
+        h+=`<h2>${bloque.titulo} ${n} <span class="fecha">Fecha: __________</span></h2>`;
+        h+=`<div class="scroll"><table class="plantilla" style="font-size:${fs}px"><thead><tr><th class="nombre">Nombre</th>`;
+        for(const hora of bloque.horas)h+=`<th>${hora.replace(" a ","<br>a ")}</th>`;
+        h+="</tr></thead><tbody>";
+        personas.forEach((nombre,i)=>{
+          const puestos=bloque.filas[i];
+          if(!puestos){
+            let texto="CUBRIDOR";
+            if(bloque.notas[String(i+1)])texto+=" — "+bloque.notas[String(i+1)];
+            h+=`<tr><td class="nombre gris">${esc(nombre)}</td><td class="gris" colspan="${bloque.horas.length}">${esc(texto)}</td></tr>`;
+          }else{
+            h+=`<tr><td class="nombre">${esc(nombre)}</td>`;
+            for(const [texto,color] of puestos){
+              const clase=color==="y"?"amarillo":color==="g"?"verde":"";
+              h+=`<td class="${clase}">${esc(texto)}</td>`;
+            }
+            h+="</tr>";
+          }
+        });
+        h+="</tbody></table></div>";
+      }
+      h+="</div>";
+    }
+    h+="</div>";
+  }
+  document.getElementById("plantillas").innerHTML=h;
+}
+function toggleNumero(n){numeroAbierto=numeroAbierto===n?0:n;pintarPlantilla()}
+
+document.getElementById("sugerencias").innerHTML=
+  DATOS.nombres.map(n=>`<option value="${esc(n)}">`).join("");
+pintarMeses();pintarCuadrante();pintarPlantilla();
+</script>
+</body>
+</html>
