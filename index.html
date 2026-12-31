@@ -31,10 +31,13 @@ thead th{background:#eef3f7}
 th.nombre,td.nombre{position:sticky;left:0;background:#fff;text-align:left;font-weight:700;z-index:2;cursor:pointer;padding-left:8px}
 thead th.nombre{background:#eef3f7;z-index:3}
 td.horas,th.horas{position:sticky;right:0;background:#eef3f7;font-weight:700;z-index:2}
-tr.sel td{background:#dff2ef}
-tr.sel td.nombre{background:#dff2ef;box-shadow:inset 4px 0 0 #0f766e}
+tr.sel td{box-shadow:inset 0 3px 0 #0f766e,inset 0 -3px 0 #0f766e}
+tr.sel td:not(.nombre):not(.horas):not(.M):not(.T):not(.N):not(.MN):not(.V){background:#dff2ef}
+table tr.sel td.nombre{background:#0f766e;color:#fff;box-shadow:inset 0 3px 0 #0f766e,inset 0 -3px 0 #0f766e,inset 4px 0 0 #0f766e}
+tr.sel td.horas{box-shadow:inset 0 3px 0 #0f766e,inset 0 -3px 0 #0f766e,inset -3px 0 0 #0f766e}
+tr.sel td.cambio{box-shadow:inset 0 3px 0 #0f766e,inset 0 -3px 0 #0f766e,inset 0 0 0 3px #dc2626}
 td.finde,th.finde{background:#fff6bf}
-tr.sel td.finde{background:#e8efc0}
+tr.sel td.finde:not(.M):not(.T):not(.N):not(.MN):not(.V){background:#e8efc0}
 td.celda{cursor:pointer;font-weight:700}
 td.M{background:#ffd21f}td.T{background:#0e7490;color:#fff}td.N{background:#4c1d95;color:#fff}
 td.MN{background:#7c3aed;color:#fff}td.V{background:#f59e0b;color:#fff}
