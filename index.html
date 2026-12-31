@@ -69,6 +69,9 @@ td.gris.nombre{background:#d9d9d9}
 .acciones button{flex:1;padding:13px;border-radius:12px;font-size:16px;border:1px solid #b9c6d2;background:#fff}
 .acciones .guardar{background:#173a52;color:#fff;font-weight:700}
 .acciones .borrar{color:#b91c1c}
+.formulario label{display:block;font-size:14px;color:#445;margin:12px 0 4px}
+.formulario input,.formulario select{width:100%;padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;background:#fff}
+.total-extra{font-size:17px;font-weight:700;margin:12px 0}
 select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;background:#fff}
 </style>
 </head>
@@ -82,6 +85,7 @@ select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;b
   <button id="tab-cuadrante" class="act" onclick="verTab('cuadrante')">Cuadrante</button>
   <button id="tab-plantilla" onclick="verTab('plantilla')">Plantilla de rotación</button>
   <button id="tab-cambios" onclick="verTab('cambios')">Mis cambios</button>
+  <button id="tab-extra" onclick="verTab('extra')">Turnos extra</button>
 </nav>
 
 <section id="sec-cuadrante">
@@ -117,6 +121,33 @@ select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;b
   <h2>Mis cambios</h2>
   <p class="ayuda">Cambios anotados en este aparato.</p>
   <ul class="lista" id="lista-cambios"></ul>
+</section>
+
+<section id="sec-extra" style="display:none">
+  <h2>Turnos extra</h2>
+  <p class="ayuda">Para cuando el jefe te llama a cubrir un turno de más. Se guarda solo en este aparato y las horas se suman a la columna H del cuadrante.</p>
+  <div class="formulario">
+    <label>Nombre</label>
+    <select id="extra-nombre"></select>
+    <label>Día</label>
+    <input type="date" id="extra-fecha">
+    <label>Turno</label>
+    <select id="extra-turno" onchange="extraTurnoCambia()">
+      <option value="M">Mañana 07:00–14:00</option>
+      <option value="T">Tarde 14:00–22:00</option>
+      <option value="N">Noche 22:00–07:00</option>
+    </select>
+    <label>Horas</label>
+    <input type="number" id="extra-horas" min="0" step="0.5" inputmode="decimal">
+    <label>Nota (opcional)</label>
+    <input id="extra-nota" placeholder="Nota">
+    <div class="acciones">
+      <button id="extra-cancelar" style="display:none" onclick="cancelarExtra()">Cancelar</button>
+      <button class="guardar" id="extra-guardar" onclick="guardarExtra()">Añadir turno extra</button>
+    </div>
+  </div>
+  <p class="total-extra" id="total-extra"></p>
+  <ul class="lista" id="lista-extra"></ul>
 </section>
 
 <div class="meses" id="meses"></div>
@@ -161,7 +192,8 @@ const LS="cuadrante-companeros-v1";
 let estado;
 try{estado=JSON.parse(localStorage.getItem(LS))||{}}catch(e){estado={}}
 estado.mesesExtra=estado.mesesExtra||[];      // [{id,etiqueta,anio,mes,filas:[{nombre,celdas}]}]
-estado.cambios=estado.cambios||{};            // "mesId|nombre|dia" -> {codigo,con,nota}
+estado.cambios=estado.cambios||{};
+estado.extras=estado.extras||[];              // [{id,nombre,fecha,turno,horas,nota}]            // "mesId|nombre|dia" -> {codigo,con,nota}
 estado.seleccion=estado.seleccion||[];
 estado.zoomCuad=estado.zoomCuad||100;
 estado.zoomPlant=estado.zoomPlant||100;
@@ -188,17 +220,20 @@ function horasFila(m,fila){
     const c=estado.cambios[clave(m,fila.nombre,d)];
     if(c)delta+=(HORAS[c.codigo]||0)-(HORAS[fila.celdas[d-1]||""]||0);
   }
-  return base+delta;
+  const extra=estado.extras.filter(x=>x.nombre===fila.nombre&&x.fecha&&x.fecha.slice(0,7)===m.id)
+    .reduce((s,x)=>s+(+x.horas||0),0);
+  return base+delta+extra;
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 
 function verTab(t){
-  for(const x of["cuadrante","plantilla","cambios"]){
+  for(const x of["cuadrante","plantilla","cambios","extra"]){
     document.getElementById("sec-"+x).style.display=x===t?"":"none";
     document.getElementById("tab-"+x).classList.toggle("act",x===t);
   }
   document.getElementById("meses").style.display=t==="cuadrante"?"flex":"none";
   if(t==="cambios")pintarCambios();
+  if(t==="extra")pintarExtras();
 }
 
 function pintarMeses(){
@@ -347,6 +382,81 @@ function editarCambio(k){
   abrirCelda(nombre,+dia);
 }
 function borrarCambio(k){delete estado.cambios[k];guardar();pintarCambios();pintarCuadrante()}
+
+/* --- turnos extra --- */
+const TURNO_TXT={M:"Mañana",T:"Tarde",N:"Noche"};
+let extraEditando=null;
+function extraTurnoCambia(){
+  document.getElementById("extra-horas").value=HORAS[document.getElementById("extra-turno").value];
+}
+function pintarExtras(){
+  const sel=document.getElementById("extra-nombre");
+  if(!sel.options.length){
+    sel.innerHTML=DATOS.ordenCuadrante.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join("");
+    sel.value=estado.seleccion[0]||"Mustafa";
+    const hoy=new Date();
+    document.getElementById("extra-fecha").value=
+      hoy.getFullYear()+"-"+String(hoy.getMonth()+1).padStart(2,"0")+"-"+String(hoy.getDate()).padStart(2,"0");
+    document.getElementById("extra-turno").value="T";
+    extraTurnoCambia();
+  }
+  const m=mesActual();
+  const delMes=estado.extras.filter(x=>x.fecha&&x.fecha.slice(0,7)===m.id);
+  const total=delMes.reduce((s,x)=>s+(+x.horas||0),0);
+  document.getElementById("total-extra").textContent=
+    "Horas extra en "+m.etiqueta.toLowerCase()+": "+total+" h";
+  const ul=document.getElementById("lista-extra");
+  const items=estado.extras.slice().sort((a,b)=>a.fecha<b.fecha?-1:1);
+  if(!items.length){ul.innerHTML="<li>Sin turnos extra anotados.</li>";return}
+  ul.innerHTML=items.map(x=>{
+    const [a,me,d]=x.fecha.split("-");
+    let txt=`<strong>${esc(x.nombre)}</strong> · ${+d}/${+me}/${a} · ${TURNO_TXT[x.turno]||x.turno} · ${x.horas} h`;
+    if(x.nota)txt+=` · ${esc(x.nota)}`;
+    return `<li>${txt}<br><button onclick="editarExtra('${x.id}')">Editar</button>`+
+           `<button onclick="borrarExtra('${x.id}')">Borrar</button></li>`;
+  }).join("");
+}
+function guardarExtra(){
+  const nombre=document.getElementById("extra-nombre").value;
+  const fecha=document.getElementById("extra-fecha").value;
+  const turno=document.getElementById("extra-turno").value;
+  const horas=parseFloat(document.getElementById("extra-horas").value);
+  const nota=document.getElementById("extra-nota").value.trim();
+  if(!fecha){alert("Pon el día del turno extra.");return}
+  if(!(horas>0)){alert("Pon las horas del turno extra.");return}
+  if(extraEditando){
+    const x=estado.extras.find(y=>y.id===extraEditando);
+    if(x)Object.assign(x,{nombre,fecha,turno,horas,nota});
+  }else{
+    estado.extras.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+      nombre,fecha,turno,horas,nota});
+  }
+  guardar();cancelarExtra();pintarExtras();pintarCuadrante();
+}
+function editarExtra(id){
+  const x=estado.extras.find(y=>y.id===id);if(!x)return;
+  extraEditando=id;
+  document.getElementById("extra-nombre").value=x.nombre;
+  document.getElementById("extra-fecha").value=x.fecha;
+  document.getElementById("extra-turno").value=x.turno;
+  document.getElementById("extra-horas").value=x.horas;
+  document.getElementById("extra-nota").value=x.nota||"";
+  document.getElementById("extra-guardar").textContent="Guardar cambios";
+  document.getElementById("extra-cancelar").style.display="";
+  window.scrollTo(0,0);
+}
+function cancelarExtra(){
+  extraEditando=null;
+  document.getElementById("extra-nota").value="";
+  document.getElementById("extra-guardar").textContent="Añadir turno extra";
+  document.getElementById("extra-cancelar").style.display="none";
+}
+function borrarExtra(id){
+  if(!confirm("¿Borrar este turno extra de este aparato?"))return;
+  estado.extras=estado.extras.filter(x=>x.id!==id);
+  if(extraEditando===id)cancelarExtra();
+  guardar();pintarExtras();pintarCuadrante();
+}
 
 /* --- plantilla de rotación --- */
 let numeroAbierto=0;
