@@ -79,6 +79,11 @@ td.gris.nombre{background:#d9d9d9}
 .formulario input,.formulario select{width:100%;padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;background:#fff}
 .total-extra{font-size:17px;font-weight:700;margin:12px 0}
 select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;background:#fff}
+.codigo-box{border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin:10px 0;background:#f8fafc}
+.codigo-fila{display:flex;gap:8px;margin-top:6px}
+.codigo-fila input{flex:1;min-width:0;padding:10px;font-size:16px;border:1px solid #94a3b8;border-radius:8px}
+.codigo-fila button{padding:10px 14px;font-size:15px;border-radius:8px;border:1px solid #94a3b8;background:#fff}
+#codigo-estado{color:#475569;font-weight:normal}
 </style>
 </head>
 <body>
@@ -86,7 +91,16 @@ select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;b
   <h1>Cuadrante CETI · Compañeros</h1>
   <div class="sub">Grupo 4 · Cuadrantes y plantilla de rotación</div>
 </header>
-<div class="aviso"><strong>Lo que anotes se guarda solo en este aparato:</strong> no se comparte ni se sincroniza con los demás.</div>
+<div class="aviso" id="aviso-sync"><strong>Sin código, lo que anotes se guarda solo en este aparato.</strong> Con tu código personal se sincroniza entre tus aparatos.</div>
+<div class="codigo-box">
+  <label for="mi-codigo"><strong>Mi código</strong> <span id="codigo-estado">Sin código: solo en este aparato</span></label>
+  <div class="codigo-fila">
+    <input id="mi-codigo" type="text" autocomplete="off" autocapitalize="none" placeholder="Tu código (una palabra y números)">
+    <button class="guardar" id="codigo-conectar" onclick="conectarCodigo()">Conectar</button>
+    <button id="codigo-quitar" style="display:none" onclick="quitarCodigo()">Quitar</button>
+  </div>
+  <p class="ayuda">Escribe el mismo código en tu teléfono y tu tablet y tus cambios y turnos extra aparecerán en los dos. Quien sepa tu código puede ver tus cambios: no lo compartas y no uses uno fácil. Si lo olvidas, no se puede recuperar.</p>
+</div>
 <nav>
   <button id="tab-cuadrante" class="act" onclick="verTab('cuadrante')">Cuadrante</button>
   <button id="tab-plantilla" onclick="verTab('plantilla')">Plantilla de rotación</button>
@@ -126,13 +140,13 @@ select{padding:11px;border:1px solid #b9c6d2;border-radius:10px;font-size:16px;b
 
 <section id="sec-cambios" style="display:none">
   <h2>Mis cambios</h2>
-  <p class="ayuda">Cambios anotados en este aparato.</p>
+  <p class="ayuda">Cambios anotados. Con tu código se sincronizan entre tus aparatos.</p>
   <ul class="lista" id="lista-cambios"></ul>
 </section>
 
 <section id="sec-extra" style="display:none">
   <h2>Turnos extra</h2>
-  <p class="ayuda">Para cuando el jefe te llama a cubrir un turno de más. Se guarda solo en este aparato y las horas se suman a la columna H del cuadrante.</p>
+  <p class="ayuda">Para cuando el jefe te llama a cubrir un turno de más. Con tu código se sincroniza entre tus aparatos. Las horas se suman a la columna H del cuadrante.</p>
   <div class="formulario">
     <label>Nombre</label>
     <select id="extra-nombre"></select>
@@ -206,7 +220,7 @@ estado.seleccion=estado.seleccion||[];
 estado.zoomCuad=estado.zoomCuad||100;
 estado.zoomPlant=estado.zoomPlant||100;
 estado.mesActual=estado.mesActual||DATOS.meses[0].id;
-function guardar(){try{localStorage.setItem(LS,JSON.stringify(estado))}catch(e){}}
+function guardar(){estado.actualizado=Date.now();try{localStorage.setItem(LS,JSON.stringify(estado))}catch(e){} if(typeof programarSubida==="function")programarSubida()}
 function todosMeses(){
   const fijos=DATOS.meses.map(m=>m.id);
   const extra=estado.mesesExtra.filter(m=>!fijos.includes(m.id));
@@ -524,6 +538,121 @@ function toggleNumero(n){numeroAbierto=numeroAbierto===n?0:n;pintarPlantilla()}
 document.getElementById("sugerencias").innerHTML=
   DATOS.nombres.map(n=>`<option value="${esc(n)}">`).join("");
 pintarMeses();pintarCuadrante();pintarPlantilla();
+
+/* --- código personal de sincronización (31/12/2026) ---
+   Sin registro visible: del código se deriva (SHA-256) una cuenta automática
+   en el Firebase existente; los datos viven en usuarios/{uid}/cuadrante/datos,
+   que las reglas actuales ya protegen por dueño. El código no viaja ni se
+   guarda en el servidor; en este aparato se guarda para reconectar solo. */
+const FB_KEY="AIzaSyDFNgf0F0jUO5EsMyNHvt6ZELfUdQcumVo";
+const LS_CODIGO="cuadrante-companeros-codigo";
+let syncToken=null,syncUid=null,syncTimer=null,syncSubiendo=false;
+estado.actualizado=estado.actualizado||0;
+async function sha256(txt){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+function codigoEstado(txt){document.getElementById("codigo-estado").textContent=txt}
+function datosSync(){return {cambios:estado.cambios,extras:estado.extras,mesesExtra:estado.mesesExtra,actualizado:estado.actualizado}}
+function aplicarSync(d){
+  estado.cambios=d.cambios||{};estado.extras=d.extras||[];estado.mesesExtra=d.mesesExtra||[];
+  estado.actualizado=d.actualizado||Date.now();
+  try{localStorage.setItem(LS,JSON.stringify(estado))}catch(e){}
+  pintarMeses();pintarCuadrante();pintarCambios();pintarExtras();
+}
+function fusionarSync(remoto){
+  const cambios={...remoto.cambios,...estado.cambios};
+  const extrasPorId={};for(const x of (remoto.extras||[]))extrasPorId[x.id]=x;
+  for(const x of estado.extras)extrasPorId[x.id]=x;
+  const mesesPorId={};for(const m of (remoto.mesesExtra||[]))mesesPorId[m.id]=m;
+  for(const m of estado.mesesExtra)mesesPorId[m.id]=m;
+  return {cambios,extras:Object.values(extrasPorId),mesesExtra:Object.values(mesesPorId),
+          actualizado:Math.max(remoto.actualizado||0,estado.actualizado||0,Date.now())};
+}
+async function fbAuth(codigo){
+  const h=await sha256("cuadrante-ceti|"+codigo);
+  const email="c"+h.slice(0,32)+"@cuadrante-ceti.example.com";
+  const password=(await sha256("pw|"+codigo)).slice(0,32);
+  for(const ruta of ["signInWithPassword","signUp"]){
+    const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+ruta+"?key="+FB_KEY,
+      {method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({email,password,returnSecureToken:true})});
+    const d=await r.json();
+    if(r.ok)return {uid:d.localId,token:d.idToken};
+    const msg=(d.error&&d.error.message)||"";
+    if(ruta==="signInWithPassword"&&/EMAIL_NOT_FOUND|INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD/.test(msg))continue;
+    throw new Error(msg||("HTTP "+r.status));
+  }
+  throw new Error("No se pudo entrar con ese código");
+}
+function docUrl(){return "https://firestore.googleapis.com/v1/projects/aula-de-estudios-783fe/databases/(default)/documents/usuarios/"+syncUid+"/cuadrante/datos?key="+FB_KEY}
+async function descargarSync(){
+  const r=await fetch(docUrl(),{headers:{Authorization:"Bearer "+syncToken}});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();
+  const txt=d.fields&&d.fields.datos&&d.fields.datos.stringValue;
+  return txt?JSON.parse(txt):null;
+}
+async function subirSync(){
+  if(!syncToken||syncSubiendo)return;
+  syncSubiendo=true;
+  try{
+    const r=await fetch(docUrl(),{method:"PATCH",
+      headers:{"Content-Type":"application/json",Authorization:"Bearer "+syncToken},
+      body:JSON.stringify({fields:{datos:{stringValue:JSON.stringify(datosSync())}}})});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    codigoEstado("Sincronizado con tu código ✓");
+  }catch(e){codigoEstado("Con código, pero no se pudo subir (sin conexión?)")}
+  syncSubiendo=false;
+}
+function programarSubida(){if(!syncToken)return;clearTimeout(syncTimer);syncTimer=setTimeout(subirSync,800)}
+async function conectarCodigo(){
+  const codigo=document.getElementById("mi-codigo").value.trim();
+  if(codigo.length<6){alert("El código debe tener al menos 6 caracteres. Mejor una palabra y unos números que solo sepas tú.");return}
+  codigoEstado("Conectando…");
+  try{
+    const sesion=await fbAuth(codigo);
+    syncUid=sesion.uid;syncToken=sesion.token;
+    const remoto=await descargarSync();
+    const primeraVez=localStorage.getItem(LS_CODIGO)!==codigo;
+    if(!remoto){await subirSync()}
+    else if(primeraVez&&(Object.keys(estado.cambios).length||estado.extras.length||estado.mesesExtra.length)){
+      aplicarSync(fusionarSync(remoto));await subirSync();
+    }
+    else if((remoto.actualizado||0)>(estado.actualizado||0)){aplicarSync(remoto)}
+    else{await subirSync()}
+    try{localStorage.setItem(LS_CODIGO,codigo)}catch(e){}
+    document.getElementById("codigo-quitar").style.display="";
+    document.getElementById("codigo-conectar").textContent="Reconectar";
+    codigoEstado("Sincronizado con tu código ✓");
+  }catch(e){
+    syncToken=null;syncUid=null;
+    codigoEstado("No se pudo conectar: "+e.message);
+  }
+}
+function quitarCodigo(){
+  syncToken=null;syncUid=null;
+  try{localStorage.removeItem(LS_CODIGO)}catch(e){}
+  document.getElementById("mi-codigo").value="";
+  document.getElementById("codigo-quitar").style.display="none";
+  document.getElementById("codigo-conectar").textContent="Conectar";
+  codigoEstado("Sin código: solo en este aparato");
+}
+async function refrescarSync(){
+  if(!syncToken||document.hidden)return;
+  try{
+    const remoto=await descargarSync();
+    if(remoto&&(remoto.actualizado||0)>(estado.actualizado||0))aplicarSync(remoto);
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",refrescarSync);
+window.addEventListener("focus",refrescarSync);
+(function(){
+  let guardado="";try{guardado=localStorage.getItem(LS_CODIGO)||""}catch(e){}
+  if(guardado){document.getElementById("mi-codigo").value=guardado;conectarCodigo()}
+})();
+
 </script>
 </body>
 </html>
